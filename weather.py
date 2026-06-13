@@ -1,18 +1,25 @@
 import requests
-import json # this module convert the string to dictionary so we use (json.loads)fun.
+import json
 import win32com.client as wincom
 
 speak = wincom.Dispatch("SAPI.spVoice")
 
-location = input("Enter the city:")
-url = f"https://api.weatherapi.com/v1/current.json?key=fc28c693abb34253938115658251409&q={location}"
-r = requests.get(url)
-#print(r.text) --> to print the url  data in nonarrenge manner 
+while True:
+    location = input("Enter the city (or type 'exit' to quit): ")
+    if location.lower() == "exit":
+        print("Exiting program...")
+        break
 
-weather_dic = json.loads(r.text)# function use to str to dic format.
-temperature = weather_dic["current"]["temp_c"] # to mention the specific data in the mix data and store in new var is temperature
-print("Tempreature",temperature,"C")
+    url = f"https://api.weatherapi.com/v1/current.json?key=fc28c693abb34253938115658251409&q={location}"
+    r = requests.get(url)
 
+    # Convert JSON string to dictionary
+    weather_dic = json.loads(r.text)
 
-message = f"current tempretuer in {location} is {temperature} degree celsius" # here we store the location and temp both to speak. 
-speak.speak(message)
+    # Extract temperature
+    temperature = weather_dic["current"]["temp_c"]
+    print("Temperature:", temperature, "°C")
+
+    # Speak the message
+    message = f"Current temperature in {location} is {temperature} degree Celsius"
+    speak.Speak(message)
